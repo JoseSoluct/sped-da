@@ -484,7 +484,7 @@ class DanfeRtc extends Danfe
         $this->pdf->textBox($xQtd, $y + $lh, $cols[2], $lh, $un === '' ? '' : '[' . $un . ']', $aFont, 'T', 'C', 0, '');
 
         $xUnit = $xQtd + $cols[2];
-        $this->pdf->textBox($xUnit, $y, $cols[3], $lh, $this->textoNumero($prod, 'vUnCom'), $aFont, 'T', 'R', 0, '');
+        $this->pdf->textBox($xUnit, $y, $cols[3], $lh, $this->textoValorUnitario($prod, 'vUnCom'), $aFont, 'T', 'R', 0, '');
         $xTotal = $xUnit + $cols[3];
         $this->pdf->textBox($xTotal, $y, $cols[4], $lh, $this->textoNumero($prod, 'vProd'), $aFont, 'T', 'R', 0, '');
 
@@ -869,6 +869,24 @@ class DanfeRtc extends Danfe
         $texto = number_format((float) $campo->nodeValue, 4, ',', '.');
 
         return preg_replace('/(,\d\d)0{1,2}$/', '$1', $texto);
+    }
+
+    /**
+     * @param \DOMNode|null $node
+     * @param string $tag
+     * @return string
+     */
+    protected function textoValorUnitario($node, $tag)
+    {
+        $campo = empty($node) ? null : $node->getElementsByTagName($tag)->item(0);
+        if (empty($campo) || trim($campo->nodeValue) === '') {
+            return '';
+        }
+        $valor = trim($campo->nodeValue);
+        $pos = strpos($valor, '.');
+        $casas = $pos === false ? 0 : strlen($valor) - $pos - 1;
+
+        return number_format((float) $valor, min(10, max(2, $casas)), ',', '.');
     }
 
     /**

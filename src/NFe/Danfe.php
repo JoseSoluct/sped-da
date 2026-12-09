@@ -571,7 +571,7 @@ class Danfe extends DaCommon
     protected function medirFolha1($y, $hmax, $pag)
     {
         if ((int) $pag === 1) {
-            $yDadosAdicionais = $this->maxH - (7 + $this->hdadosadic);
+            $yDadosAdicionais = $this->maxH - ($this->marginf + 6 + $this->hdadosadic);
             $this->folgaFolha1 = ($yDadosAdicionais - 4 - $y) - $hmax;
         }
     }

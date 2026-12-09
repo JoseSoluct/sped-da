@@ -151,4 +151,16 @@ class DamdfeTest extends TestCase
             'O valor do Vale-Pedágio não foi impresso com o separador de milhar'
         );
     }
+
+    /**
+     * infSeg e nApol são opcionais no schema: a ausência não pode interromper a impressão
+     */
+    public function test_seguro_sem_seguradora_e_sem_apolice_nao_interrompe(): void
+    {
+        $xml = file_get_contents(TEST_FIXTURES . 'xml/mdfe_seguro.xml');
+        $xml = preg_replace('#<infSeg>.*?</infSeg>#s', '', $xml);
+        $xml = preg_replace('#<nApol>.*?</nApol>#s', '', $xml);
+        $pdf = (new Damdfe($xml))->render();
+        $this->assertStringStartsWith('%PDF', $pdf);
+    }
 }
