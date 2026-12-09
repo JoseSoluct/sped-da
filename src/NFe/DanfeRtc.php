@@ -11,6 +11,12 @@ namespace NFePHP\DA\NFe;
  */
 class DanfeRtc extends Danfe
 {
+    /** @var int|null */
+    private $totalFolhasDeclarado = null;
+
+    /** @var int|null */
+    private $totalFolhasForcado = null;
+
     /**
      * @param string $xml
      */
@@ -20,6 +26,28 @@ class DanfeRtc extends Danfe
         $this->hCabecalho = 54;
         $this->hCabecalhoItens = 12;
         $this->hImposto = empty($this->dom) ? 18 : $this->alturaImpostoRtc();
+    }
+
+    /**
+     * "Folha n/total" certo: o total é decidido antes de paginar os itens e, com linhas de altura variável,
+     * pode errar para menos (ex.: 1/19 numa nota de 21 folhas). Se o total declarado na primeira folha difere
+     * das folhas geradas, monta de novo com o total real; o desenho é o mesmo, só muda o número impresso.
+     *
+     * @param string $logo
+     * @return void
+     */
+    protected function monta($logo = '')
+    {
+        $this->totalFolhasDeclarado = null;
+        $this->totalFolhasForcado = null;
+
+        parent::monta($logo);
+
+        $geradas = (int) $this->pdf->pageNo();
+        if ($this->totalFolhasDeclarado !== null && $geradas !== $this->totalFolhasDeclarado) {
+            $this->totalFolhasForcado = $geradas;
+            parent::monta($logo);
+        }
     }
 
     /**
@@ -41,6 +69,10 @@ class DanfeRtc extends Danfe
      */
     protected function header($x = 0, $y = 0, $pag = '1', $totPag = '1')
     {
+        if ($pag == 1) {
+            $this->totalFolhasDeclarado = (int) $totPag;
+        }
+        $totPag = $this->totalFolhasForcado ?? $totPag;
         $y = parent::header($x, $y, $pag, $totPag);
         $maxW = $this->larguraUtil($pag);
         $h = 7;
