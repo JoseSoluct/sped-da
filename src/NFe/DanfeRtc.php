@@ -499,6 +499,9 @@ class DanfeRtc extends Danfe
         // vai no início da descrição, que quebra em linhas sem encolher a fonte.
         $nome = $codigo === '' ? $nome : $codigo . ' - ' . $nome;
         $info = $this->getTagValue($det, 'infAdProd');
+        // Veículo novo (veicProd): a NT 2026.010 não tira o bloco da descrição do item; vai junto da informação adicional.
+        $veiculo = $prod ? trim($this->itemVeiculoNovo($prod)) : '';
+        $info = trim($info . ($info !== '' && $veiculo !== '' ? "\n" : '') . $veiculo);
         // O textBox sem $force avança uma linha por tamanho da fonte (fontSize, em mm): as alturas
         // saem da fonte usada, não de um valor fixo. A 1ª linha do nome ocupa a linha da grade ($lh).
         $nNome = max(1, (int) $this->pdf->getNumLines($nome, $wDesc, $aFont));
