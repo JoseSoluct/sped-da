@@ -3818,7 +3818,7 @@ class Danfe extends DaCommon
      */
     protected function dadosAdicionais($x, $y, $h)
     {
-        $y = $this->maxH - (7 + $h);
+        $y = $this->maxH - ($this->marginf + 6 + $h);
         //$y = $this->maxH - 20;
         //##################################################################################
         //DADOS ADICIONAIS
@@ -3910,7 +3910,7 @@ class Danfe extends DaCommon
     {
         // Fixo em maxH - 4, o crédito do integrador caía dentro da área não
         // imprimível mesmo com margem inferior folgada
-        $y = $this->maxH - $this->marginf - 2;
+        $y = $this->maxH - $this->marginf - 3;
         if ($this->orientacao == 'P') {
             $w = $this->wPrint;
         } else {
