@@ -883,10 +883,13 @@ class DanfeRtc extends Danfe
             return '';
         }
         $valor = trim($campo->nodeValue);
+        // Mesmo piso de casas do Danfe clássico (vUnComCasasDec); a sped-nfe grava 10 casas, então o
+        // zero à direita não conta, e só passa do piso quando o valor perderia dígito significativo.
         $pos = strpos($valor, '.');
-        $casas = $pos === false ? 0 : strlen($valor) - $pos - 1;
+        $significativas = $pos === false ? 0 : strlen(rtrim(substr($valor, $pos + 1), '0'));
+        $casas = min(10, max((int) $this->vUnComCasasDec, $significativas));
 
-        return number_format((float) $valor, min(10, max(2, $casas)), ',', '.');
+        return number_format((float) $valor, $casas, ',', '.');
     }
 
     /**

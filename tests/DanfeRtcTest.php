@@ -333,4 +333,35 @@ class DanfeRtcTest extends TestCase
             }
         };
     }
+
+    /**
+     * A sped-nfe grava vUnCom com 10 casas: o DanfeRtc mostra o mesmo número do Danfe clássico
+     * (piso de vUnComCasasDec) e nunca corta dígito significativo.
+     *
+     * @dataProvider valoresUnitarios
+     */
+    public function testValorUnitarioDe10CasasIgualAoDanfeClassico(string $xmlValor, string $esperadoRtc, ?string $esperadoClassico): void
+    {
+        $xml = file_get_contents($this->fixture());
+        $xml = preg_replace('#<vUnCom>[^<]*</vUnCom>#', '<vUnCom>' . $xmlValor . '</vUnCom>', $xml);
+
+        $rtc = Utils::textoPdf((new DanfeRtc($xml))->render());
+        $this->assertStringContainsString($esperadoRtc, $rtc);
+        $this->assertStringNotContainsString(',00000', $rtc);
+
+        if ($esperadoClassico !== null) {
+            $this->assertStringContainsString($esperadoClassico, Utils::textoPdf((new Danfe($xml))->render()));
+            $this->assertSame($esperadoClassico, $esperadoRtc);
+        }
+    }
+
+    public static function valoresUnitarios(): array
+    {
+        return [
+            'inteiro' => ['2469.0000000000', '2.469,0000', '2.469,0000'],
+            'tres casas' => ['5.8790000000', '5,8790', '5,8790'],
+            'grande' => ['123456.7800000000', '123.456,7800', '123.456,7800'],
+            'seis casas, sem perda' => ['0.1234560000', '0,123456', null],
+        ];
+    }
 }
